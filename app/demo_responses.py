@@ -57,6 +57,23 @@ def _generic(text: str) -> dict:
     }
 
 
+def _pick_for_grammar_point(rows, grammar_point: str, count: int) -> list:
+    """Known cards that best fit the grammar point: its kana must appear in
+    the sentence (て for "て-form request", より for comparisons), and its
+    English words are matched against the card's tags. Cards that fit come
+    first, in deck order; the rest only fill a short list."""
+    gp = grammar_point.lower()
+    kana_runs = re.findall(r"[\u3040-\u30ff\u4e00-\u9fff]+", gp)
+    words = {w for w in re.findall(r"[a-z]+", gp) if len(w) > 2 and w != "form"}
+
+    def score(row) -> int:
+        tag_words = set(re.findall(r"[a-z]+", (row["tags"] or "").lower()))
+        return 2 * len(words & tag_words) + sum(run in row["japanese"] for run in kana_runs)
+
+    ranked = sorted(rows, key=lambda r: (-score(r), r["id"]))
+    return ranked[:count]
+
+
 def demo_chat_response(user_message: str) -> str:
     # Retry prompts repeat the original message first; only that part matters.
     first_line = user_message.split("\n", 1)[0].strip()
@@ -65,17 +82,11 @@ def demo_chat_response(user_message: str) -> str:
     if drill:
         count, grammar_point = int(drill.group(1)), drill.group(2)
         with get_conn() as conn:
-            rows = conn.execute(
-                "SELECT * FROM cards WHERE tags LIKE ? ORDER BY id LIMIT ?",
-                (f"%{grammar_point.split()[0].lower()}%", count),
+            known = conn.execute(
+                "SELECT c.* FROM cards c JOIN reviews r ON r.card_id = c.id "
+                "WHERE r.repetitions >= 2 ORDER BY c.id"
             ).fetchall()
-            if len(rows) < count:
-                seen = {r["id"] for r in rows}
-                extra = conn.execute(
-                    "SELECT c.* FROM cards c JOIN reviews r ON r.card_id = c.id "
-                    "WHERE r.repetitions >= 2 ORDER BY c.id"
-                ).fetchall()
-                rows = list(rows) + [r for r in extra if r["id"] not in seen][: count - len(rows)]
+        rows = _pick_for_grammar_point(known, grammar_point, count)
         label = f"{grammar_point} (demo: sentence taken from your deck, not generated)"
         return json.dumps([_card_breakdown(r, [label]) for r in rows], ensure_ascii=False)
 

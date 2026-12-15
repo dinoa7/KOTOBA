@@ -61,3 +61,14 @@ def test_demo_responses_validate_against_real_contracts():
 def test_stats_reports_mode_flags():
     stats = client.get("/api/stats").json()
     assert stats["mock"] is True and stats["demo"] is False
+
+
+def test_demo_drill_picks_sentences_that_fit_the_grammar_point():
+    seed_sample_deck()
+    for grammar_point, must_contain in [("て-form request", "てください"), ("comparisons with より", "より"),
+                                        ("te-request", "てください")]:
+        drill = json.loads(demo_chat_response(
+            f"Generate 3 new Japanese sentences practicing {grammar_point}. You may ONLY use words from this list: 橋"
+        ))
+        hits = [d for d in drill if must_contain in d["japanese"]]
+        assert len(drill) == 3 and len(hits) >= 2, (grammar_point, [d["japanese"] for d in drill])
