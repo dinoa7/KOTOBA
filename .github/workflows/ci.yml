@@ -20,7 +20,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: pip install -r requirements.txt
+      # requirements-mcp.txt = requirements.txt + the optional MCP SDK, so the
+      # MCP server tests run here instead of being skipped.
+      - run: pip install -r requirements-mcp.txt
       - name: Unit tests
         run: pytest -q
       - name: Offline evals (pipeline check + lexical baseline)
