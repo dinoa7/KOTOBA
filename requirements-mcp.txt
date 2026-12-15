@@ -1,0 +1,4 @@
+# Extra dependency for the optional MCP server (python -m app.mcp_server).
+# The web app itself does not need it.
+-r requirements.txt
+mcp>=2.0,<3

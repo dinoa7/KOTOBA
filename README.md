@@ -157,6 +157,51 @@ demo to Render's free tier: New > Blueprint > pick this repo. The free plan
 sleeps after 15 idle minutes and has no persistent disk, so the demo resets
 to the clean sample deck on every restart.
 
+## MCP server: your deck as tools for Claude
+
+[app/mcp_server.py](app/mcp_server.py) exposes the deck over the
+[Model Context Protocol](https://modelcontextprotocol.io), so an MCP client
+(Claude Desktop, Claude Code) can use it mid-conversation: "find my cards
+about asking politely", "which words do I keep mixing up?", "drill me on
+the potential form using only words I know".
+
+| Tool | What it does | API calls |
+|---|---|---|
+| `search_cards` | Semantic search: English, Japanese or romaji | 1 embed + 1 rerank |
+| `find_confusions` | Similar cards you keep failing | none |
+| `due_cards` | Today's review queue | none |
+| `generate_drill` | New sentences limited to your known vocabulary | 1 chat |
+| `breakdown_sentence` | Word-by-word breakdown (cached) | 1 chat, 0 if cached |
+| `deck_stats` | Deck size, due count, known words, API usage | none |
+
+It is a thin second front end over the same service functions and database
+the web app uses, with typed (Pydantic) outputs, and it never grades a card
+or edits the deck.
+
+```bash
+pip install -r requirements-mcp.txt
+python -m app.mcp_server                      # stdio
+python -m app.mcp_server --http --port 8001   # streamable HTTP at /mcp
+```
+
+Claude Code: `claude mcp add kotoba -- /path/to/.venv/bin/python -m app.mcp_server`
+(run from the repo folder). Claude Desktop, in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "kotoba": {
+      "command": "/path/to/KOTOBA/.venv/bin/python",
+      "args": ["-m", "app.mcp_server"],
+      "cwd": "/path/to/KOTOBA"
+    }
+  }
+}
+```
+
+Add `"env": {"DEMO": "1", "SEED_SAMPLE_DECK": "1"}` to try it on the sample
+deck with no API key.
+
 ## Evals
 
 Two scripts measure the AI parts of the app. Both call the same functions
