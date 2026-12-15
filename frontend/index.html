@@ -166,6 +166,22 @@
     </div>
 
     <div class="card import-card">
+      <div class="card-title">Mine sentences</div>
+      <div class="card-subtext">Paste Japanese text or load a subtitle file (<code>.srt</code>, <code>.vtt</code>, <code>.ass</code>). Sentences closest to what your deck already covers come first. Previewing is free; each sentence you add costs one AI call for its reading and translation.</div>
+      <textarea id="mine-text" rows="5" placeholder="日本語のテキストをここに貼り付け…"></textarea>
+      <div class="add-row">
+        <input id="mine-file" type="file" accept=".srt,.vtt,.ass,.ssa,.txt">
+        <button id="mine-preview-btn" class="pill-dark">Find sentences</button>
+        <div id="mine-summary" class="result-text"></div>
+      </div>
+      <div id="mine-candidates" class="mine-list"></div>
+      <div id="mine-add-row" class="add-row hidden">
+        <button id="mine-add-btn" class="pill-accent">Add selected</button>
+        <div id="mine-result" class="result-text"></div>
+      </div>
+    </div>
+
+    <div class="card import-card">
       <div class="card-title">Add a single card</div>
       <div class="add-grid">
         <input id="add-japanese" placeholder="japanese">

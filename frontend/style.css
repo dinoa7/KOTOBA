@@ -830,6 +830,23 @@ td:nth-child(4), td:nth-child(6) { color: var(--muted); }
 
 .result-text { font-size: 14px; color: #477A50; font-weight: 500; }
 
+/* ---------- sentence mining ---------- */
+#mine-text {
+  width: 100%; box-sizing: border-box; resize: vertical;
+  background: var(--bg); color: inherit; font: inherit; line-height: 1.6;
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.mine-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+.mine-list:empty { display: none; }
+.mine-row {
+  display: flex; align-items: center; gap: 12px; padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+}
+.mine-row.in-deck { opacity: 0.5; cursor: default; }
+.mine-row .mine-jp { flex: 1; font-size: 16px; }
+.mine-row .mine-note { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.mine-row .mine-note b { color: var(--accent); font-weight: 700; }
+
 /* ---------- footer ---------- */
 footer {
   padding: 14px min(40px, 4vw);

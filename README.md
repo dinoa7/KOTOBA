@@ -64,6 +64,14 @@ grammar notes.
   cards, streak milestones), pentatonic koto notes that climb with the easy
   streak, and 言葉 watermark empty states — all from the KOTOBA Hanko v2
   design.
+- **Sentence mining** — paste Japanese text or load a subtitle file
+  (`.srt`, `.vtt`, `.ass`) on the Import tab. KOTOBA strips timing and
+  markup, splits it into sentences, and ranks them so the ones closest to
+  what your deck already covers come first (fewest never-seen kanji), with
+  sentences you already have flagged. That preview is local and free. Each
+  sentence you pick becomes a card: one Command A call for its reading and
+  translation (cached), then one embed call for the whole batch
+  ([app/mining.py](app/mining.py)).
 - **Import** — raw Anki `.apkg`, sentence + audio extracted directly.
 
 ## Why Cohere
