@@ -1,0 +1,17 @@
+# Render Blueprint for the free public demo. In the Render dashboard:
+# New > Blueprint > pick this repo. Free web services sleep after 15 minutes
+# idle (about a minute to wake) and have an ephemeral disk, which suits the
+# demo: every restart comes back to the clean sample deck.
+services:
+  - type: web
+    name: kotoba-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/stats
+    autoDeploy: true
+    envVars:
+      - key: DEMO
+        value: "1"
+      - key: SEED_SAMPLE_DECK
+        value: "1"

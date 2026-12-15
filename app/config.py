@@ -20,7 +20,14 @@ IMAGES_DIR = DATA_DIR / "images"
 IMAGES_DIR.mkdir(exist_ok=True, parents=True)
 
 COHERE_API_KEY = os.getenv("COHERE_API_KEY", "")
-MOCK = os.getenv("MOCK", "0") == "1"
+# DEMO=1 is the public-demo mode: no API key, every Cohere call answered
+# locally (so it implies MOCK), with a character n-gram embedding instead of
+# the 16-dim test stub so semantic-ish search still returns sensible cards.
+DEMO = os.getenv("DEMO", "0") == "1"
+MOCK = os.getenv("MOCK", "0") == "1" or DEMO
+# Load the bundled sample deck on startup when the database has no cards.
+SEED_SAMPLE_DECK = os.getenv("SEED_SAMPLE_DECK", "0") == "1"
+SAMPLE_DECK_PATH = BASE_DIR / "samples" / "sample_deck.json"
 
 CHAT_MODEL = "command-a-03-2025"
 EMBED_MODEL = "embed-v4.0"

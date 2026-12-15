@@ -987,6 +987,7 @@ async function refreshStats() {
     const stats = await apiFetch(`${API}/api/stats`);
     document.getElementById("stats-line").textContent =
       `${stats.card_count} cards · ${stats.total_calls} Cohere calls logged`;
+    document.getElementById("demo-banner").classList.toggle("hidden", !stats.demo);
   } catch (err) {
     // stats are best-effort
   }

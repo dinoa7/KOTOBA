@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    env:
+      # No API key in CI: everything runs against local fixtures.
+      MOCK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: pytest -q
+      - name: Offline evals (pipeline check + lexical baseline)
+        run: |
+          python -m evals.retrieval_eval
+          python -m evals.generation_eval --breakdowns 5
+        env:
+          KOTOBA_EVAL_RESULTS_DIR: ${{ runner.temp }}/eval-results
+      - name: Smoke test the demo server
+        run: |
+          export KOTOBA_DATA_DIR="$RUNNER_TEMP/kotoba-data"
+          DEMO=1 SEED_SAMPLE_DECK=1 uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/stats > /dev/null && break; sleep 1; done
+          python scripts/smoke_test.py http://127.0.0.1:8000 || (cat "$RUNNER_TEMP/server.log"; exit 1)
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the demo image
+        run: docker build -t kotoba-demo .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name kotoba -p 8000:8000 kotoba-demo
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/stats > /dev/null && break; sleep 1; done
+          pip install httpx
+          python scripts/smoke_test.py http://127.0.0.1:8000 || (docker logs kotoba; exit 1)

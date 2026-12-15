@@ -4,13 +4,15 @@ so tests and offline dev never spend real API calls.
 """
 
 import random
+import re
 import time
+import unicodedata
 
 import cohere
 import httpx
 from cohere import errors as cohere_errors
 
-from app.config import CHAT_MODEL, COHERE_API_KEY, EMBED_MODEL, MOCK, RERANK_MODEL
+from app.config import CHAT_MODEL, COHERE_API_KEY, DEMO, EMBED_MODEL, MOCK, RERANK_MODEL
 from app.db import get_conn
 
 REQUEST_TIMEOUT = 30
@@ -81,10 +83,57 @@ def _mock_embedding(text: str) -> list[float]:
     return vec
 
 
+NGRAM_DIMS = 512
+_STOPWORDS = frozenset(
+    "a an the i you he she it we they is are was were be to of in on at for and or "
+    "my your his her its our their this that with do does did not".split()
+)
+
+
+def _fold_suffix(word: str) -> str:
+    """Crude English suffix folding so "rain"/"raining" and "cat"/"cats"
+    share a feature. Not a real stemmer; good enough for a lexical stand-in."""
+    for suffix, min_len in (("ing", 6), ("ed", 5), ("s", 4)):
+        if len(word) >= min_len and word.endswith(suffix) and not word.endswith("ss"):
+            return word[: -len(suffix)]
+    return word
+
+
+def ngram_embedding(text: str) -> list[float]:
+    """Hashed bag of character 1- and 2-grams (plus whole lowercase words).
+
+    Used two ways: as the DEMO-mode embedding, so the hosted demo's search
+    returns cards that actually share characters or words with the query,
+    and as the lexical baseline in evals/retrieval_eval.py. It is a
+    stand-in, not a semantic model: it can't match 猫 to "cat" unless the
+    card's English side says "cat".
+    """
+    import hashlib
+
+    vec = [0.0] * NGRAM_DIMS
+    lowered = text.lower()
+    words = [w for w in re.findall(r"[a-z0-9']+", lowered) if w not in _STOPWORDS]
+    features = [_fold_suffix(w) for w in words]
+    chars = [
+        ch for ch in lowered
+        if not ch.isascii() and not unicodedata.category(ch).startswith(("P", "Z"))
+    ]
+    features += chars
+    features += [a + b for a, b in zip(chars, chars[1:])]
+    for f in features:
+        h = int(hashlib.md5(f.encode("utf-8")).hexdigest(), 16)
+        # A whole English word is stronger evidence than one shared kana.
+        vec[h % NGRAM_DIMS] += 3.0 if f.isascii() else 1.0
+    if not any(vec):
+        vec[0] = 1.0
+    return vec
+
+
 def embed(texts: list[str], input_type: str) -> list[list[float]]:
     """Embed a batch of <=96 texts. Caller handles batching/rate limiting."""
     if MOCK:
-        return [_mock_embedding(t) for t in texts]
+        fn = ngram_embedding if DEMO else _mock_embedding
+        return [fn(t) for t in texts]
 
     def call():
         resp = _get_client().embed(
@@ -119,6 +168,10 @@ def rerank(query: str, documents: list[str], top_n: int) -> list[dict]:
 
 def chat(system_prompt: str, user_message: str, temperature: float = 0.2) -> str:
     """Returns raw text content from a Command A chat call."""
+    if DEMO:
+        from app.demo_responses import demo_chat_response
+
+        return demo_chat_response(user_message)
     if MOCK:
         return _mock_chat_response(user_message)
 

@@ -66,6 +66,12 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-dark); }
 
 .hidden { display: none !important; }
+.demo-banner {
+  max-width: 960px; margin: 12px auto 0; padding: 10px 16px;
+  border: 1px solid var(--accent); border-radius: 8px;
+  background: var(--accent-soft); color: inherit;
+  font-size: 0.9rem; line-height: 1.45;
+}
 
 /* ---------- header ---------- */
 /* Sticky; condenses (smaller hanko, tighter padding, shadow) once the page
