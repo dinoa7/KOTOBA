@@ -1,0 +1,583 @@
+{
+  "mode": "offline",
+  "deck_cards": 60,
+  "queries": 56,
+  "k": 10,
+  "recall_candidates": 25,
+  "api_calls_logged": 0,
+  "pipeline_seconds": 0.1,
+  "pipeline_check": "passed",
+  "results": {
+    "lexical baseline (char n-gram, no API)": {
+      "summary": {
+        "all": {
+          "recall@10": 0.611,
+          "mrr": 0.562,
+          "n": 56
+        },
+        "en": {
+          "recall@10": 0.566,
+          "mrr": 0.569,
+          "n": 31
+        },
+        "ja": {
+          "recall@10": 0.811,
+          "mrr": 0.752,
+          "n": 15
+        },
+        "romaji": {
+          "recall@10": 0.45,
+          "mrr": 0.255,
+          "n": 10
+        }
+      },
+      "per_query": [
+        {
+          "query": "rain",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k06",
+            "k26",
+            "k47"
+          ]
+        },
+        {
+          "query": "weather",
+          "recall@10": 0.25,
+          "rr": 1.0,
+          "top3": [
+            "k08",
+            "k24"
+          ]
+        },
+        {
+          "query": "food and eating",
+          "recall@10": 0.4,
+          "rr": 1.0,
+          "top3": [
+            "k01",
+            "k04",
+            "k13"
+          ]
+        },
+        {
+          "query": "asking someone politely to do something",
+          "recall@10": 0.0,
+          "rr": 0.03571428571428571,
+          "top3": [
+            "k30",
+            "k32",
+            "k24"
+          ]
+        },
+        {
+          "query": "being able to do something",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k08",
+            "k07",
+            "k19"
+          ]
+        },
+        {
+          "query": "comparing two things",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k43",
+            "k13",
+            "k26"
+          ]
+        },
+        {
+          "query": "wanting something",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k02",
+            "k43",
+            "k44"
+          ]
+        },
+        {
+          "query": "things I have to do",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k45",
+            "k50",
+            "k43"
+          ]
+        },
+        {
+          "query": "public transportation",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k26"
+          ]
+        },
+        {
+          "query": "family members",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k52",
+            "k14",
+            "k46"
+          ]
+        },
+        {
+          "query": "school and studying",
+          "recall@10": 0.4,
+          "rr": 1.0,
+          "top3": [
+            "k25",
+            "k12",
+            "k30"
+          ]
+        },
+        {
+          "query": "feeling sick",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k07",
+            "k31"
+          ]
+        },
+        {
+          "query": "emotions",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": []
+        },
+        {
+          "query": "money and shopping",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k54",
+            "k34"
+          ]
+        },
+        {
+          "query": "animals",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k01",
+            "k32"
+          ]
+        },
+        {
+          "query": "morning routine",
+          "recall@10": 1.0,
+          "rr": 0.5,
+          "top3": [
+            "k58",
+            "k01",
+            "k32"
+          ]
+        },
+        {
+          "query": "doing something for the first time",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k31",
+            "k08",
+            "k23"
+          ]
+        },
+        {
+          "query": "medicine",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k23",
+            "k45",
+            "k60"
+          ]
+        },
+        {
+          "query": "borrowing and lending",
+          "recall@10": 0.5,
+          "rr": 1.0,
+          "top3": [
+            "k28",
+            "k18",
+            "k03"
+          ]
+        },
+        {
+          "query": "listening to music",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k22",
+            "k34",
+            "k39"
+          ]
+        },
+        {
+          "query": "counting objects or people",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k13",
+            "k52",
+            "k42"
+          ]
+        },
+        {
+          "query": "turn off the lights",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k60",
+            "k49",
+            "k36"
+          ]
+        },
+        {
+          "query": "cherry blossoms in spring",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k55",
+            "k51",
+            "k58"
+          ]
+        },
+        {
+          "query": "going back home",
+          "recall@10": 1.0,
+          "rr": 0.5,
+          "top3": [
+            "k48",
+            "k11",
+            "k14"
+          ]
+        },
+        {
+          "query": "changing something about yourself",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k12",
+            "k32",
+            "k30"
+          ]
+        },
+        {
+          "query": "running into a friend",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k17",
+            "k25",
+            "k29"
+          ]
+        },
+        {
+          "query": "clothes that don't fit",
+          "recall@10": 1.0,
+          "rr": 0.1,
+          "top3": [
+            "k34",
+            "k58",
+            "k23"
+          ]
+        },
+        {
+          "query": "tired and need a break",
+          "recall@10": 1.0,
+          "rr": 0.5,
+          "top3": [
+            "k29",
+            "k53",
+            "k49"
+          ]
+        },
+        {
+          "query": "how to say please wait",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k37",
+            "k38",
+            "k15"
+          ]
+        },
+        {
+          "query": "plans for next week",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k34",
+            "k35",
+            "k55"
+          ]
+        },
+        {
+          "query": "sweets",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k08"
+          ]
+        },
+        {
+          "query": "雨",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k06"
+          ]
+        },
+        {
+          "query": "食べる",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k04",
+            "k17",
+            "k29"
+          ]
+        },
+        {
+          "query": "ください",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k58",
+            "k38",
+            "k15"
+          ]
+        },
+        {
+          "query": "より",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k41",
+            "k42",
+            "k11"
+          ]
+        },
+        {
+          "query": "なければならない",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k46",
+            "k45",
+            "k07"
+          ]
+        },
+        {
+          "query": "たい",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k44",
+            "k02",
+            "k01"
+          ]
+        },
+        {
+          "query": "駅",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k13",
+            "k17"
+          ]
+        },
+        {
+          "query": "友達",
+          "recall@10": 1.0,
+          "rr": 0.5,
+          "top3": [
+            "k19",
+            "k17",
+            "k29"
+          ]
+        },
+        {
+          "query": "日本語",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k25",
+            "k40",
+            "k35"
+          ]
+        },
+        {
+          "query": "薬",
+          "recall@10": 0.5,
+          "rr": 1.0,
+          "top3": [
+            "k23",
+            "k39",
+            "k19"
+          ]
+        },
+        {
+          "query": "犬",
+          "recall@10": 1.0,
+          "rr": 0.25,
+          "top3": [
+            "k22",
+            "k39",
+            "k57"
+          ]
+        },
+        {
+          "query": "かえる",
+          "recall@10": 0.0,
+          "rr": 0.09090909090909091,
+          "top3": [
+            "k60",
+            "k07",
+            "k27"
+          ]
+        },
+        {
+          "query": "はし",
+          "recall@10": 0.5,
+          "rr": 0.1,
+          "top3": [
+            "k24",
+            "k48",
+            "k26"
+          ]
+        },
+        {
+          "query": "あめ",
+          "recall@10": 0.5,
+          "rr": 0.3333333333333333,
+          "top3": [
+            "k21",
+            "k29",
+            "k07"
+          ]
+        },
+        {
+          "query": "きく",
+          "recall@10": 0.6666666666666666,
+          "rr": 1.0,
+          "top3": [
+            "k23",
+            "k32",
+            "k33"
+          ]
+        },
+        {
+          "query": "ame",
+          "recall@10": 0.5,
+          "rr": 0.3333333333333333,
+          "top3": [
+            "k21",
+            "k29",
+            "k07"
+          ]
+        },
+        {
+          "query": "neko",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k15",
+            "k36",
+            "k58"
+          ]
+        },
+        {
+          "query": "inu",
+          "recall@10": 0.0,
+          "rr": 0.03571428571428571,
+          "top3": [
+            "k05",
+            "k24",
+            "k08"
+          ]
+        },
+        {
+          "query": "kaeru",
+          "recall@10": 0.0,
+          "rr": 0.07692307692307693,
+          "top3": [
+            "k51",
+            "k60",
+            "k07"
+          ]
+        },
+        {
+          "query": "hashi",
+          "recall@10": 0.5,
+          "rr": 0.1,
+          "top3": [
+            "k24",
+            "k48",
+            "k26"
+          ]
+        },
+        {
+          "query": "taberu",
+          "recall@10": 1.0,
+          "rr": 0.3333333333333333,
+          "top3": [
+            "k17",
+            "k29",
+            "k04"
+          ]
+        },
+        {
+          "query": "kusuri",
+          "recall@10": 0.5,
+          "rr": 0.16666666666666666,
+          "top3": [
+            "k57",
+            "k41",
+            "k34"
+          ]
+        },
+        {
+          "query": "densha",
+          "recall@10": 1.0,
+          "rr": 0.5,
+          "top3": [
+            "k13",
+            "k14",
+            "k24"
+          ]
+        },
+        {
+          "query": "kudasai",
+          "recall@10": 1.0,
+          "rr": 1.0,
+          "top3": [
+            "k58",
+            "k38",
+            "k15"
+          ]
+        },
+        {
+          "query": "tenki",
+          "recall@10": 0.0,
+          "rr": 0.0,
+          "top3": [
+            "k53",
+            "k49",
+            "k60"
+          ]
+        }
+      ]
+    }
+  }
+}

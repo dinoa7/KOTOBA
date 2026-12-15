@@ -27,3 +27,6 @@ FULL EXPLANATION.md
 
 # personal recording script — not for the repo
 DEMO SCRIPT.md
+
+# offline generation eval output is fixture-only (no real numbers); live results are worth committing
+evals/results/offline_generation.*

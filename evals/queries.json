@@ -1,0 +1,460 @@
+{
+ "_about": "Hand-labeled search queries over samples/sample_deck.json. 'relevant' lists every card that a learner typing the query would want to see. Languages: en (English concept), ja (Japanese word, grammar or kana), romaji (typed without an IME).",
+ "queries": [
+  {
+   "query": "rain",
+   "lang": "en",
+   "relevant": [
+    "k06"
+   ]
+  },
+  {
+   "query": "weather",
+   "lang": "en",
+   "relevant": [
+    "k06",
+    "k08",
+    "k09",
+    "k10"
+   ]
+  },
+  {
+   "query": "food and eating",
+   "lang": "en",
+   "relevant": [
+    "k01",
+    "k03",
+    "k04",
+    "k05",
+    "k49"
+   ]
+  },
+  {
+   "query": "asking someone politely to do something",
+   "lang": "en",
+   "relevant": [
+    "k15",
+    "k36",
+    "k37",
+    "k38",
+    "k60"
+   ]
+  },
+  {
+   "query": "being able to do something",
+   "lang": "en",
+   "relevant": [
+    "k39",
+    "k40"
+   ]
+  },
+  {
+   "query": "comparing two things",
+   "lang": "en",
+   "relevant": [
+    "k41",
+    "k42"
+   ]
+  },
+  {
+   "query": "wanting something",
+   "lang": "en",
+   "relevant": [
+    "k02",
+    "k43",
+    "k44"
+   ]
+  },
+  {
+   "query": "things I have to do",
+   "lang": "en",
+   "relevant": [
+    "k45",
+    "k46"
+   ]
+  },
+  {
+   "query": "public transportation",
+   "lang": "en",
+   "relevant": [
+    "k14",
+    "k16"
+   ]
+  },
+  {
+   "query": "family members",
+   "lang": "en",
+   "relevant": [
+    "k19",
+    "k20"
+   ]
+  },
+  {
+   "query": "school and studying",
+   "lang": "en",
+   "relevant": [
+    "k25",
+    "k26",
+    "k27",
+    "k28",
+    "k30"
+   ]
+  },
+  {
+   "query": "feeling sick",
+   "lang": "en",
+   "relevant": [
+    "k23",
+    "k45",
+    "k50",
+    "k56"
+   ]
+  },
+  {
+   "query": "emotions",
+   "lang": "en",
+   "relevant": [
+    "k51",
+    "k52"
+   ]
+  },
+  {
+   "query": "money and shopping",
+   "lang": "en",
+   "relevant": [
+    "k47",
+    "k48",
+    "k49"
+   ]
+  },
+  {
+   "query": "animals",
+   "lang": "en",
+   "relevant": [
+    "k41",
+    "k54"
+   ]
+  },
+  {
+   "query": "morning routine",
+   "lang": "en",
+   "relevant": [
+    "k01",
+    "k32"
+   ]
+  },
+  {
+   "query": "doing something for the first time",
+   "lang": "en",
+   "relevant": [
+    "k31"
+   ]
+  },
+  {
+   "query": "medicine",
+   "lang": "en",
+   "relevant": [
+    "k23",
+    "k45"
+   ]
+  },
+  {
+   "query": "borrowing and lending",
+   "lang": "en",
+   "relevant": [
+    "k28",
+    "k29"
+   ]
+  },
+  {
+   "query": "listening to music",
+   "lang": "en",
+   "relevant": [
+    "k22"
+   ]
+  },
+  {
+   "query": "counting objects or people",
+   "lang": "en",
+   "relevant": [
+    "k58",
+    "k59"
+   ]
+  },
+  {
+   "query": "turn off the lights",
+   "lang": "en",
+   "relevant": [
+    "k60"
+   ]
+  },
+  {
+   "query": "cherry blossoms in spring",
+   "lang": "en",
+   "relevant": [
+    "k55"
+   ]
+  },
+  {
+   "query": "going back home",
+   "lang": "en",
+   "relevant": [
+    "k11"
+   ]
+  },
+  {
+   "query": "changing something about yourself",
+   "lang": "en",
+   "relevant": [
+    "k12"
+   ]
+  },
+  {
+   "query": "running into a friend",
+   "lang": "en",
+   "relevant": [
+    "k17"
+   ]
+  },
+  {
+   "query": "clothes that don't fit",
+   "lang": "en",
+   "relevant": [
+    "k18"
+   ]
+  },
+  {
+   "query": "tired and need a break",
+   "lang": "en",
+   "relevant": [
+    "k53"
+   ]
+  },
+  {
+   "query": "how to say please wait",
+   "lang": "en",
+   "relevant": [
+    "k37"
+   ]
+  },
+  {
+   "query": "plans for next week",
+   "lang": "en",
+   "relevant": [
+    "k34"
+   ]
+  },
+  {
+   "query": "sweets",
+   "lang": "en",
+   "relevant": [
+    "k07"
+   ]
+  },
+  {
+   "query": "雨",
+   "lang": "ja",
+   "relevant": [
+    "k06"
+   ]
+  },
+  {
+   "query": "食べる",
+   "lang": "ja",
+   "relevant": [
+    "k01",
+    "k04"
+   ]
+  },
+  {
+   "query": "ください",
+   "lang": "ja",
+   "relevant": [
+    "k15",
+    "k36",
+    "k37",
+    "k38",
+    "k58",
+    "k60"
+   ]
+  },
+  {
+   "query": "より",
+   "lang": "ja",
+   "relevant": [
+    "k41",
+    "k42"
+   ]
+  },
+  {
+   "query": "なければならない",
+   "lang": "ja",
+   "relevant": [
+    "k45",
+    "k46"
+   ]
+  },
+  {
+   "query": "たい",
+   "lang": "ja",
+   "relevant": [
+    "k02",
+    "k44"
+   ]
+  },
+  {
+   "query": "駅",
+   "lang": "ja",
+   "relevant": [
+    "k13",
+    "k17"
+   ]
+  },
+  {
+   "query": "友達",
+   "lang": "ja",
+   "relevant": [
+    "k17",
+    "k29"
+   ]
+  },
+  {
+   "query": "日本語",
+   "lang": "ja",
+   "relevant": [
+    "k25",
+    "k40"
+   ]
+  },
+  {
+   "query": "薬",
+   "lang": "ja",
+   "relevant": [
+    "k23",
+    "k45"
+   ]
+  },
+  {
+   "query": "犬",
+   "lang": "ja",
+   "relevant": [
+    "k41",
+    "k54"
+   ]
+  },
+  {
+   "query": "かえる",
+   "lang": "ja",
+   "relevant": [
+    "k11",
+    "k12"
+   ]
+  },
+  {
+   "query": "はし",
+   "lang": "ja",
+   "relevant": [
+    "k04",
+    "k15"
+   ]
+  },
+  {
+   "query": "あめ",
+   "lang": "ja",
+   "relevant": [
+    "k06",
+    "k07"
+   ]
+  },
+  {
+   "query": "きく",
+   "lang": "ja",
+   "relevant": [
+    "k22",
+    "k23",
+    "k24"
+   ]
+  },
+  {
+   "query": "ame",
+   "lang": "romaji",
+   "relevant": [
+    "k06",
+    "k07"
+   ]
+  },
+  {
+   "query": "neko",
+   "lang": "romaji",
+   "relevant": [
+    "k41"
+   ]
+  },
+  {
+   "query": "inu",
+   "lang": "romaji",
+   "relevant": [
+    "k41",
+    "k54"
+   ]
+  },
+  {
+   "query": "kaeru",
+   "lang": "romaji",
+   "relevant": [
+    "k11",
+    "k12"
+   ]
+  },
+  {
+   "query": "hashi",
+   "lang": "romaji",
+   "relevant": [
+    "k04",
+    "k15"
+   ]
+  },
+  {
+   "query": "taberu",
+   "lang": "romaji",
+   "relevant": [
+    "k01",
+    "k04"
+   ]
+  },
+  {
+   "query": "kusuri",
+   "lang": "romaji",
+   "relevant": [
+    "k23",
+    "k45"
+   ]
+  },
+  {
+   "query": "densha",
+   "lang": "romaji",
+   "relevant": [
+    "k14"
+   ]
+  },
+  {
+   "query": "kudasai",
+   "lang": "romaji",
+   "relevant": [
+    "k15",
+    "k36",
+    "k37",
+    "k38",
+    "k58",
+    "k60"
+   ]
+  },
+  {
+   "query": "tenki",
+   "lang": "romaji",
+   "relevant": [
+    "k08"
+   ]
+  }
+ ]
+}

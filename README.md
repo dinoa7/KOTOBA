@@ -3,6 +3,8 @@
 **[FULLY EXPLAINED IN 100 SECONDS](https://youtu.be/ZRJGNJdPFmU)**
 https://youtu.be/ZRJGNJdPFmU
 
+[![CI](https://github.com/dinoa7/KOTOBA/actions/workflows/ci.yml/badge.svg)](https://github.com/dinoa7/KOTOBA/actions/workflows/ci.yml)
+
 A personal Japanese flashcard trainer that uses Cohere's Embed, Rerank, and
 Command models to turn a flat deck of cards into a semantic, adaptive study
 tool.
@@ -130,6 +132,69 @@ pytest
 `tests/conftest.py` sets `MOCK=1` and points storage at a temp directory, so
 the full suite runs offline against canned Cohere fixtures
 ([app/cohere_client.py](app/cohere_client.py)).
+[GitHub Actions](.github/workflows/ci.yml) runs the suite on Python 3.11 and
+3.13 on every push, then the offline evals, then starts the demo server and
+the Docker image and hits every endpoint with
+[scripts/smoke_test.py](scripts/smoke_test.py).
+
+### Try it without an API key (demo mode)
+
+```bash
+DEMO=1 SEED_SAMPLE_DECK=1 uvicorn app.main:app      # macOS/Linux
+docker build -t kotoba . && docker run -p 8000:8000 kotoba   # or with Docker
+```
+
+`DEMO=1` answers every Cohere call locally, and `SEED_SAMPLE_DECK=1` loads
+the 60-card sample deck ([samples/sample_deck.json](samples/sample_deck.json))
+when the database is empty. Review, Recent, Confusions and Chart behave
+exactly as they do live. Search runs the real pipeline on a character n-gram
+stand-in for the embeddings (it matches shared words and characters, not
+meaning), and breakdowns, examples and drills return answers built from the
+sample deck and labeled as demo output. A banner in the UI says so.
+
+[render.yaml](render.yaml) and the [Dockerfile](Dockerfile) deploy that same
+demo to Render's free tier: New > Blueprint > pick this repo. The free plan
+sleeps after 15 idle minutes and has no persistent disk, so the demo resets
+to the clean sample deck on every restart.
+
+## Evals
+
+Two scripts measure the AI parts of the app. Both call the same functions
+the endpoints use, on a throwaway database, and both run offline by default
+so CI can exercise them with no key.
+
+```bash
+python -m evals.retrieval_eval            # offline: lexical baseline + pipeline check
+python -m evals.retrieval_eval --live     # real Cohere: about 58 calls, about 6 minutes
+python -m evals.generation_eval --live    # real Cohere: about 25 to 35 chat calls
+```
+
+**Retrieval** ([evals/retrieval_eval.py](evals/retrieval_eval.py)): 56
+hand-labeled queries ([evals/queries.json](evals/queries.json): 31 English,
+15 Japanese, 10 romaji) over the 60-card sample deck, scored with recall@10
+and MRR for three rankers: a no-API lexical baseline, `embed-v4.0` alone,
+and `embed-v4.0` plus `rerank-v4.0-pro` (the full `/search` pipeline).
+
+| Ranker | Recall@10 | MRR | Source |
+|---|---|---|---|
+| Lexical baseline (char n-gram, no API) | 0.611 | 0.562 | [offline_retrieval.md](evals/results/offline_retrieval.md) |
+| `embed-v4.0` only | not yet measured | not yet measured | run `--live` |
+| `embed-v4.0` + `rerank-v4.0-pro` | not yet measured | not yet measured | run `--live` |
+
+The baseline by language: English 0.566 / 0.569, Japanese 0.811 / 0.752,
+romaji 0.450 / 0.255 (recall@10 / MRR). It is weakest exactly where a
+semantic model should help: concept queries like "asking someone politely"
+that share no words with the cards.
+
+**Generation** ([evals/generation_eval.py](evals/generation_eval.py)): for
+breakdowns, the share of Command A responses that pass the Pydantic contract
+on the first try, the share that needed the one retry, whether the tokens
+reassemble the sentence, and whether the hiragana rendering matches the
+deck's hand-written reading. For drills, the same validity numbers plus the
+share of sentences that use a content word outside the known-vocabulary
+list. These need `--live`; offline the script only checks that it runs.
+
+Results are written to `evals/results/` as JSON and Markdown.
 
 ## Budget
 

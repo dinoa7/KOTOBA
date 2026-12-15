@@ -1,13 +1,18 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.config import AUDIO_DIR, BASE_DIR, IMAGES_DIR
+from app.config import AUDIO_DIR, BASE_DIR, DEMO, IMAGES_DIR, MOCK, SEED_SAMPLE_DECK
 from app.db import get_conn, init_db
 from app.routers import breakdown, cards, confusions, drill, example, review, search
 
 app = FastAPI(title="KOTOBA")
 
 init_db()
+
+if SEED_SAMPLE_DECK:
+    from app.seed import seed_sample_deck
+
+    seed_sample_deck()
 
 app.include_router(cards.router)
 app.include_router(review.router)
@@ -33,6 +38,8 @@ def stats():
         "total_calls": total_calls,
         "card_count": card_count,
         "by_endpoint": [dict(r) for r in by_endpoint],
+        "mock": MOCK,
+        "demo": DEMO,
     }
 
 
