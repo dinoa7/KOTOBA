@@ -988,6 +988,7 @@ async function refreshStats() {
     document.getElementById("stats-line").textContent =
       `${stats.card_count} cards · ${stats.total_calls} Cohere calls logged`;
     document.getElementById("demo-banner").classList.toggle("hidden", !stats.demo);
+    document.getElementById("scheduler-label").textContent = stats.scheduler === "fsrs" ? "FSRS" : "SM-2";
   } catch (err) {
     // stats are best-effort
   }

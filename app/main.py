@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.config import AUDIO_DIR, BASE_DIR, DEMO, IMAGES_DIR, MOCK, SEED_SAMPLE_DECK
+from app.config import AUDIO_DIR, BASE_DIR, DEMO, IMAGES_DIR, MOCK, SCHEDULER, SEED_SAMPLE_DECK
 from app.db import get_conn, init_db
 from app.routers import breakdown, cards, confusions, drill, example, review, search
 
@@ -40,6 +40,7 @@ def stats():
         "by_endpoint": [dict(r) for r in by_endpoint],
         "mock": MOCK,
         "demo": DEMO,
+        "scheduler": SCHEDULER,
     }
 
 

@@ -33,3 +33,11 @@ CHAT_MODEL = "command-a-03-2025"
 EMBED_MODEL = "embed-v4.0"
 RERANK_MODEL = "rerank-v4.0-pro"
 EMBED_BATCH_SIZE = 96
+
+# Which algorithm sets a card's next due date: "sm2" (default, the original
+# behavior) or "fsrs". SM-2 state is always kept up to date either way, so
+# switching back and forth is safe. FSRS_RETENTION is FSRS's target recall.
+SCHEDULER = os.getenv("SCHEDULER", "sm2").strip().lower()
+if SCHEDULER not in ("sm2", "fsrs"):
+    raise ValueError(f"SCHEDULER must be 'sm2' or 'fsrs', not {SCHEDULER!r}")
+FSRS_RETENTION = float(os.getenv("FSRS_RETENTION", "0.9"))

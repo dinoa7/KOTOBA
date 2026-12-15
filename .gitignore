@@ -30,3 +30,6 @@ DEMO SCRIPT.md
 
 # offline generation eval output is fixture-only (no real numbers); live results are worth committing
 evals/results/offline_generation.*
+evals/results/synthetic_scheduler_replay.*
+# a replay of your own review log is personal study data; commit it only if you want to
+evals/results/live_scheduler_replay.json
