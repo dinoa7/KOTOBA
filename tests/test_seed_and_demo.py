@@ -7,6 +7,7 @@ from app.demo_responses import demo_chat_response
 from app.drill_service import known_vocabulary
 from app.main import app
 from app.models import Breakdown, ExampleSentence
+from app.db import get_conn
 from app.seed import card_count, load_sample_cards, seed_sample_deck
 
 client = TestClient(app)
@@ -72,3 +73,30 @@ def test_demo_drill_picks_sentences_that_fit_the_grammar_point():
         ))
         hits = [d for d in drill if must_contain in d["japanese"]]
         assert len(drill) == 3 and len(hits) >= 2, (grammar_point, [d["japanese"] for d in drill])
+
+
+def test_sample_history_is_only_seeded_in_demo_mode(monkeypatch):
+    from app import seed
+
+    seed_sample_deck()  # MOCK, not DEMO
+    with get_conn() as conn:
+        assert conn.execute("SELECT COUNT(*) AS n FROM review_log").fetchone()["n"] == 0
+
+
+def test_demo_history_feeds_analytics_and_undo_leaves_cards_intact(monkeypatch):
+    from app import seed
+
+    monkeypatch.setattr(seed, "DEMO", True)
+    ids = seed_sample_deck()
+    body = client.get("/analytics").json()
+    assert body["totals"]["reviews"] > 100 and 0.5 < body["totals"]["recall_rate"] < 1
+    assert sum(b["reviews"] for b in body["retention"]) > 50
+    with get_conn() as conn:
+        last = conn.execute("SELECT card_id FROM review_log ORDER BY id DESC LIMIT 1").fetchone()["card_id"]
+        before = dict(conn.execute("SELECT * FROM reviews WHERE card_id = ?", (last,)).fetchone())
+    assert client.post("/review/undo").status_code == 200
+    with get_conn() as conn:
+        after = dict(conn.execute("SELECT * FROM reviews WHERE card_id = ?", (last,)).fetchone())
+    # Only the due date may differ (the demo spreads due dates for the forecast).
+    before.pop("due_date"), after.pop("due_date")
+    assert before == after and len(ids) == 60

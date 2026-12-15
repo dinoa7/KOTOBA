@@ -204,6 +204,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
     positionTabIndicator();
     if (btn.dataset.tab === "recent") loadRecent();
+    if (btn.dataset.tab === "stats") loadStats();
 
     panelAnimFlip = !panelAnimFlip;
     const wrap = document.getElementById("panel-anim-wrap");
@@ -1059,6 +1060,192 @@ document.getElementById("mine-add-btn").addEventListener("click", async () => {
     btn.disabled = false;
   }
 });
+
+// ---------- study analytics (Stats tab) ----------
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgEl(name, attrs = {}, text) {
+  const el = document.createElementNS(SVG_NS, name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+// One shared tooltip. Content is set with textContent, never innerHTML.
+function attachTip(el, value, label) {
+  const tip = document.getElementById("chart-tip");
+  const show = (x, y) => {
+    tip.replaceChildren();
+    const strong = document.createElement("b");
+    strong.textContent = value;
+    tip.append(strong, document.createTextNode(label));
+    tip.classList.remove("hidden");
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.max(8, Math.min(x - w / 2, window.innerWidth - w - 8))}px`;
+    tip.style.top = `${Math.max(8, y - tip.offsetHeight - 12)}px`;
+  };
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("aria-label", `${label}: ${value}`);
+  el.addEventListener("pointermove", (e) => show(e.clientX, e.clientY));
+  el.addEventListener("pointerleave", () => tip.classList.add("hidden"));
+  el.addEventListener("focus", () => {
+    const r = el.getBoundingClientRect();
+    show(r.left + r.width / 2, r.top);
+  });
+  el.addEventListener("blur", () => tip.classList.add("hidden"));
+}
+
+function statsTable(container, headers, rows) {
+  const table = document.createElement("table");
+  const head = table.createTHead().insertRow();
+  headers.forEach((h) => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    head.append(th);
+  });
+  const body = table.createTBody();
+  rows.forEach((r) => {
+    const tr = body.insertRow();
+    r.forEach((c) => (tr.insertCell().textContent = c));
+  });
+  container.replaceChildren(table);
+}
+
+function prettyDate(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+function pct(rate) {
+  return `${Math.round(rate * 100)}%`;
+}
+
+function renderStatTiles(t) {
+  const tiles = [
+    [t.reviews.toLocaleString(), "reviews logged"],
+    [t.recall_rate === null ? "n/a" : pct(t.recall_rate), "remembered overall"],
+    [`${t.streak_days} day${t.streak_days === 1 ? "" : "s"}`, "current streak"],
+    [t.due_today.toLocaleString(), "due today"],
+    [`${t.mature_cards} of ${t.cards}`, "cards at 21+ day intervals"],
+  ];
+  const wrap = document.getElementById("stats-tiles");
+  wrap.replaceChildren(...tiles.map(([value, label]) => {
+    const tile = document.createElement("div");
+    tile.className = "stat-tile";
+    const v = document.createElement("div");
+    v.className = "stat-value";
+    v.textContent = value;
+    const l = document.createElement("div");
+    l.className = "stat-label";
+    l.textContent = label;
+    tile.append(v, l);
+    return tile;
+  }));
+}
+
+function renderHeatmap(days) {
+  const max = Math.max(1, ...days.map((d) => d.reviews));
+  const grid = document.getElementById("stats-heatmap");
+  grid.replaceChildren(...days.map((d) => {
+    const cell = document.createElement("i");
+    // 0 is its own step; the rest split the range into four.
+    const step = d.reviews === 0 ? 0 : Math.min(4, Math.ceil((d.reviews / max) * 4));
+    cell.className = `hm-${step}`;
+    attachTip(cell, `${d.reviews} review${d.reviews === 1 ? "" : "s"}`,
+      d.reviews ? `${prettyDate(d.date)} · ${d.recalled} remembered` : prettyDate(d.date));
+    return cell;
+  }));
+  statsTable(document.getElementById("stats-heatmap-table"), ["Day", "Reviews", "Remembered"],
+    days.filter((d) => d.reviews).reverse().map((d) => [prettyDate(d.date), d.reviews, d.recalled]));
+}
+
+function renderRetention(buckets, sameDay) {
+  const box = document.getElementById("stats-retention");
+  const scored = buckets.reduce((n, b) => n + b.reviews, 0);
+  document.getElementById("stats-retention-sub").textContent =
+    `Share of reviews you got right, by days since you last saw the card. Based on ${scored} review` +
+    `${scored === 1 ? "" : "s"}` + (sameDay ? `; ${sameDay} same-day repeats are left out.` : ".");
+  statsTable(document.getElementById("stats-retention-table"), ["Gap", "Reviews", "Remembered", "Rate"],
+    buckets.map((b) => [b.label, b.reviews, b.recalled, b.rate === null ? "n/a" : pct(b.rate)]));
+  const pts = buckets.map((b, i) => ({ ...b, i })).filter((b) => b.rate !== null);
+  if (!pts.length) {
+    box.innerHTML = `<div class="chart-empty">Not enough history yet. This fills in once cards come back after a day or more.</div>`;
+    return;
+  }
+  const W = 720, H = 240, L = 44, R = 16, T = 14, B = 34;
+  const x = (i) => L + ((W - L - R) * (i + 0.5)) / buckets.length;
+  const y = (rate) => T + (H - T - B) * (1 - rate);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Recall rate by gap since the previous review" });
+  [0, 0.25, 0.5, 0.75, 1].forEach((g) => {
+    svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(g), y2: y(g), class: g === 0 ? "axis" : "grid" }));
+    svg.append(svgEl("text", { x: L - 8, y: y(g) + 4, "text-anchor": "end" }, pct(g)));
+  });
+  buckets.forEach((b, i) => svg.append(svgEl("text", { x: x(i), y: H - 10, "text-anchor": "middle" }, b.label)));
+  svg.append(svgEl("polyline", { class: "line", points: pts.map((p) => `${x(p.i)},${y(p.rate)}`).join(" ") }));
+  pts.forEach((p) => {
+    const hit = svgEl("circle", { cx: x(p.i), cy: y(p.rate), r: 16, class: "hit" });
+    attachTip(hit, pct(p.rate), `${p.label} gap · ${p.recalled} of ${p.reviews} remembered`);
+    svg.append(hit, svgEl("circle", { cx: x(p.i), cy: y(p.rate), r: 5, class: "dot mark" }));
+  });
+  // Direct labels on the two ends only; the rest are in the tooltip and table.
+  [pts[0], pts[pts.length - 1]].filter((p, i, a) => a.indexOf(p) === i).forEach((p) =>
+    svg.append(svgEl("text", { x: x(p.i), y: y(p.rate) - 12, "text-anchor": "middle", class: "val" }, pct(p.rate))));
+  box.replaceChildren(svg);
+}
+
+function renderForecast(days) {
+  const box = document.getElementById("stats-forecast");
+  statsTable(document.getElementById("stats-forecast-table"), ["Day", "Cards due"],
+    days.map((d, i) => [i === 0 ? "Today (incl. overdue)" : prettyDate(d.date), d.due]));
+  const W = 720, H = 220, L = 16, R = 16, T = 22, B = 34;
+  const max = Math.max(1, ...days.map((d) => d.due));
+  const slot = (W - L - R) / days.length;
+  const barW = Math.min(28, slot - 2); // thin marks, at least a 2px gap
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Cards due per day for the next 14 days" });
+  svg.append(svgEl("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, class: "axis" }));
+  days.forEach((d, i) => {
+    const h = ((H - T - B) * d.due) / max;
+    const cx = L + slot * (i + 0.5);
+    const top = H - B - h;
+    const hit = svgEl("rect", { x: cx - slot / 2, y: T, width: slot, height: H - T - B, class: "hit" });
+    attachTip(hit, `${d.due} card${d.due === 1 ? "" : "s"}`, i === 0 ? "Due today, including overdue" : `Due ${prettyDate(d.date)}`);
+    svg.append(hit);
+    if (d.due) {
+      // Rounded at the data end only; square on the baseline.
+      const r = Math.min(4, h, barW / 2);
+      svg.append(svgEl("path", {
+        class: "bar mark",
+        d: `M${cx - barW / 2},${H - B} V${top + r} Q${cx - barW / 2},${top} ${cx - barW / 2 + r},${top} ` +
+           `H${cx + barW / 2 - r} Q${cx + barW / 2},${top} ${cx + barW / 2},${top + r} V${H - B} Z`,
+      }));
+    }
+    const day = new Date(d.date + "T00:00:00");
+    const label = i === 0 ? "Today" : day.getDate() === 1 || i === 1
+      ? day.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : String(day.getDate());
+    svg.append(svgEl("text", { x: cx, y: H - 12, "text-anchor": "middle" }, label));
+  });
+  // Direct labels: today and the busiest later day.
+  const peak = days.slice(1).reduce((best, d, i) => (d.due > best.due ? { due: d.due, i: i + 1 } : best), { due: 0, i: -1 });
+  [0, peak.i].filter((i, n, a) => i >= 0 && days[i].due && a.indexOf(i) === n).forEach((i) =>
+    svg.append(svgEl("text", { x: L + slot * (i + 0.5), y: H - B - ((H - T - B) * days[i].due) / max - 6,
+      "text-anchor": "middle", class: "val" }, days[i].due)));
+  box.replaceChildren(svg);
+}
+
+async function loadStats() {
+  try {
+    const data = await apiFetch(`${API}/analytics`);
+    const empty = data.totals.reviews === 0;
+    document.getElementById("stats-empty").classList.toggle("hidden", !empty);
+    renderStatTiles(data.totals);
+    renderHeatmap(data.heatmap);
+    renderRetention(data.retention, data.same_day_reviews);
+    renderForecast(data.forecast);
+    const grid = document.getElementById("stats-heatmap").parentElement;
+    grid.scrollLeft = grid.scrollWidth; // newest weeks in view on narrow screens
+  } catch (err) {
+    // analytics are best-effort, like the footer stats
+  }
+}
 
 // ---------- stats ----------
 async function refreshStats() {

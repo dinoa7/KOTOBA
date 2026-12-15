@@ -12,7 +12,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from app.config import EMBED_BATCH_SIZE, SAMPLE_DECK_PATH
+from app.config import DEMO, EMBED_BATCH_SIZE, SAMPLE_DECK_PATH
 from app.cohere_client import embed
 from app.db import get_conn
 from app.routers.cards import _insert_batch
@@ -78,7 +78,55 @@ def seed_sample_deck(path: Path = SAMPLE_DECK_PATH) -> dict[str, int]:
             store.upsert(card_id, vec)
         store.save()
         key_to_id.update({c["key"]: card_id for c, card_id in zip(batch, ids)})
+    if DEMO:
+        _seed_demo_history(cards, key_to_id)
     return key_to_id
+
+
+def _seed_demo_history(cards: list[dict], key_to_id: dict[str, int]) -> None:
+    """Demo mode only: a made-up, deterministic review history for the
+    sample deck, so the Recent and Stats tabs have something to show. It is
+    never written outside DEMO=1, so it can't leak into a real collection
+    or into the scheduler replay of real data.
+
+    Each row's "previous state" snapshot equals the card's seeded state, so
+    pressing Back on one of these rows changes nothing about the card.
+    """
+    import random
+    from datetime import datetime, timedelta, timezone
+
+    rng = random.Random(20261215)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    rows = []
+    for c in cards:
+        card_id = key_to_id[c["key"]]
+        lapses = c.get("lapses", 0)
+        state = (2.5, 6, SEED_REPETITIONS, date.today().isoformat(), lapses, SEED_REPETITIONS + lapses)
+        when = now - timedelta(days=rng.randint(38, 75), hours=rng.randint(0, 10))
+        gap = 1
+        for i in range(rng.randint(4, 7)):
+            # Longer gaps are forgotten more often; cards with seeded lapses more so.
+            p_recall = max(0.45, 0.97 - 0.012 * gap - 0.05 * lapses) if i else 0.8
+            quality = rng.choice([4, 4, 5, 3]) if rng.random() < p_recall else rng.choice([0, 2])
+            rows.append((card_id, quality, *state, when.strftime("%Y-%m-%d %H:%M:%S")))
+            gap = rng.choice([1, 2, 3]) if quality < 3 else min(30, round(gap * rng.uniform(1.8, 2.6)) + 1)
+            when += timedelta(days=gap, minutes=rng.randint(0, 90))
+            if when >= now:
+                break
+    rows.sort(key=lambda r: r[-1])
+    with get_conn() as conn:
+        conn.executemany(
+            "INSERT INTO review_log (card_id, quality, prev_easiness, prev_interval_days, prev_repetitions, "
+            "prev_due_date, prev_lapses, prev_total_reviews, graded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            rows,
+        )
+        # Spread due dates so the forecast isn't one bar: about half due now.
+        for c in cards:
+            offset = rng.choice([0, 0, 0, 0, 1, 2, 3, 4, 6, 8, 11])
+            conn.execute(
+                "UPDATE reviews SET due_date = ? WHERE card_id = ?",
+                ((date.today() + timedelta(days=offset)).isoformat(), key_to_id[c["key"]]),
+            )
 
 
 if __name__ == "__main__":

@@ -847,6 +847,61 @@ td:nth-child(4), td:nth-child(6) { color: var(--muted); }
 .mine-row .mine-note { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .mine-row .mine-note b { color: var(--accent); font-weight: 700; }
 
+/* ---------- stats ---------- */
+#stats-body { display: flex; flex-direction: column; gap: 18px; }
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.stat-tile {
+  background: var(--panel); border-radius: 16px; padding: 16px 18px; text-align: left;
+  box-shadow: var(--shadow-row);
+}
+.stat-tile .stat-value { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.stat-tile .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.stats-card { text-align: left; display: flex; flex-direction: column; gap: 12px; padding: 24px 28px; }
+
+/* One hue, light to dark: steps mix the accent into the panel color, so the
+   ramp follows the theme (night mode included) without a second palette. */
+.hm-0 { background: var(--panel-2); }
+.hm-1 { background: color-mix(in oklab, var(--accent) 28%, var(--panel)); }
+.hm-2 { background: color-mix(in oklab, var(--accent) 52%, var(--panel)); }
+.hm-3 { background: color-mix(in oklab, var(--accent) 76%, var(--panel)); }
+.hm-4 { background: var(--accent); }
+.heatmap-wrap { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.heatmap-days { flex: none; min-width: 26px; display: grid; grid-template-rows: repeat(7, 16px); gap: 3px; font-size: 11px; color: var(--muted-2); }
+.heatmap-days span { grid-row: span 2; line-height: 16px; }
+.heatmap-days span:last-child { grid-row: span 1; }
+.heatmap { display: grid; grid-template-rows: repeat(7, 16px); grid-auto-flow: column; grid-auto-columns: 16px; gap: 3px; }
+.heatmap i { border-radius: 4px; display: block; }
+.heatmap i:hover, .heatmap i:focus { outline: 2px solid var(--text); outline-offset: 1px; }
+.heatmap-legend { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted-2); }
+.heatmap-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.heatmap-legend span:first-child { margin-right: 4px; }
+.heatmap-legend span:last-child { margin-left: 4px; }
+
+.chart-box { width: 100%; overflow-x: auto; }
+.chart-box svg { width: 100%; min-width: 520px; height: auto; display: block; overflow: visible; }
+.chart-box .grid { stroke: var(--border-soft); stroke-width: 1; }
+.chart-box .axis { stroke: var(--border); stroke-width: 1; }
+.chart-box text { fill: var(--muted-2); font-size: 12px; font-family: inherit; }
+.chart-box text.val { fill: var(--text); font-weight: 700; }
+.chart-box .bar { fill: var(--accent); }
+.chart-box .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-box .dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.chart-box .hit { fill: transparent; cursor: default; outline: none; }
+.chart-box .mark, .chart-box text, .chart-box .line { pointer-events: none; }
+.chart-box .hit:hover + .mark, .chart-box .hit:focus + .mark { filter: brightness(0.85); }
+.chart-empty { font-size: 14px; color: var(--muted); padding: 18px 0; }
+
+.chart-tip {
+  position: fixed; z-index: 50; pointer-events: none;
+  background: var(--text); color: var(--bg); border-radius: 8px; padding: 7px 10px;
+  font-size: 13px; line-height: 1.35; max-width: 220px;
+}
+.chart-tip b { display: block; font-size: 14px; }
+.stats-table summary { font-size: 13px; color: var(--muted); cursor: pointer; }
+.stats-table table { border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.stats-table th, .stats-table td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--border-soft); }
+.stats-table th { color: var(--muted); font-weight: 500; }
+
 /* ---------- footer ---------- */
 footer {
   padding: 14px min(40px, 4vw);
