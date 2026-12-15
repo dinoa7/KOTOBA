@@ -1,0 +1,4 @@
+# Everything CI installs: the app, the optional MCP server, and the reference
+# FSRS package that tests/test_fsrs.py checks app/fsrs.py against.
+-r requirements-mcp.txt
+fsrs>=6.0,<7

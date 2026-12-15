@@ -20,15 +20,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      # requirements-mcp.txt = requirements.txt + the optional MCP SDK, so the
-      # MCP server tests run here instead of being skipped.
-      - run: pip install -r requirements-mcp.txt
+      # requirements-dev.txt adds the optional MCP SDK and the reference FSRS
+      # package, so those tests run here instead of being skipped.
+      - run: pip install -r requirements-dev.txt
       - name: Unit tests
         run: pytest -q
       - name: Offline evals (pipeline check + lexical baseline)
         run: |
           python -m evals.retrieval_eval
           python -m evals.generation_eval --breakdowns 5
+          python -m evals.scheduler_replay --synthetic
         env:
           KOTOBA_EVAL_RESULTS_DIR: ${{ runner.temp }}/eval-results
       - name: Smoke test the demo server
@@ -37,6 +38,12 @@ jobs:
           DEMO=1 SEED_SAMPLE_DECK=1 uvicorn app.main:app --port 8000 > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/stats > /dev/null && break; sleep 1; done
           python scripts/smoke_test.py http://127.0.0.1:8000 || (cat "$RUNNER_TEMP/server.log"; exit 1)
+      - name: Smoke test with the FSRS scheduler
+        run: |
+          export KOTOBA_DATA_DIR="$RUNNER_TEMP/kotoba-data-fsrs"
+          SCHEDULER=fsrs DEMO=1 SEED_SAMPLE_DECK=1 uvicorn app.main:app --port 8002 > "$RUNNER_TEMP/server-fsrs.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8002/api/stats > /dev/null && break; sleep 1; done
+          python scripts/smoke_test.py http://127.0.0.1:8002 || (cat "$RUNNER_TEMP/server-fsrs.log"; exit 1)
 
   docker:
     runs-on: ubuntu-latest

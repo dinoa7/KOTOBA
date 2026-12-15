@@ -241,6 +241,16 @@ list. These need `--live`; offline the script only checks that it runs.
 
 Results are written to `evals/results/` as JSON and Markdown.
 
+**Scheduler** ([evals/scheduler_replay.py](evals/scheduler_replay.py)):
+replays your own review log through SM-2 and FSRS and scores how well each
+predicted whether you remembered a card (log loss, calibration RMSE, AUC).
+No API calls, and the database is opened read-only.
+
+```bash
+python -m evals.scheduler_replay              # your data/kotoba.db
+python -m evals.scheduler_replay --synthetic  # simulated learner, pipeline check only
+```
+
 ## Budget
 
 Trial tier: 1,000 Cohere calls/month. Daily use (imports once, ~5
@@ -284,6 +294,15 @@ breakdowns/day, ~3 drills/day, ~2 searches/day) lands around 366 calls/month.
   of history. Session-local only (an in-memory JS array, not persisted) —
   restarting the page resets it, same as Anki's learning queue
   ([frontend/app.js](frontend/app.js)).
+- **FSRS next to SM-2, with no schema change.** `SCHEDULER=fsrs` switches
+  due dates to FSRS-6 ([app/fsrs.py](app/fsrs.py)), the memory-model
+  algorithm Anki now ships: each card gets a stability and a difficulty,
+  and the interval is whatever keeps predicted recall at `FSRS_RETENTION`
+  (default 0.9). It is implemented from the published formulas and tested
+  review-by-review against the reference `fsrs` package. FSRS state isn't
+  stored: it is rebuilt by replaying the card's rows in `review_log`, so
+  undo rolls it back for free, and SM-2 state keeps being updated
+  underneath, so switching back is lossless. SM-2 stays the default.
 - **Undo by snapshot, not by inverse math.** SM-2 grading isn't cleanly
   invertible — `repetitions`/`lapses` resets aren't reversible arithmetic —
   so the one-step "Back" button doesn't try to compute its way back.

@@ -77,3 +77,36 @@ def out_of_vocab_tokens(tokens: list[dict], vocab: set[str]) -> list[str]:
             continue
         bad.append(lemma)
     return bad
+
+
+def log_loss(preds: list[float], outcomes: list[int]) -> float:
+    import math
+
+    eps = 1e-6
+    return -mean([
+        y * math.log(min(max(p, eps), 1 - eps)) + (1 - y) * math.log(min(max(1 - p, eps), 1 - eps))
+        for p, y in zip(preds, outcomes)
+    ])
+
+
+def calibration_rmse(preds: list[float], outcomes: list[int], bins: int = 10) -> float:
+    """Weighted RMSE between predicted and observed recall across probability bins."""
+    buckets: dict[int, list[tuple[float, int]]] = {}
+    for p, y in zip(preds, outcomes):
+        buckets.setdefault(min(int(p * bins), bins - 1), []).append((p, y))
+    if not preds:
+        return 0.0
+    total = sum(
+        len(b) * (mean([p for p, _ in b]) - mean([float(y) for _, y in b])) ** 2 for b in buckets.values()
+    )
+    return (total / len(preds)) ** 0.5
+
+
+def auc(preds: list[float], outcomes: list[int]) -> float | None:
+    """Probability a remembered review got a higher prediction than a forgotten one."""
+    pos = [p for p, y in zip(preds, outcomes) if y]
+    neg = [p for p, y in zip(preds, outcomes) if not y]
+    if not pos or not neg:
+        return None
+    wins = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
+    return wins / (len(pos) * len(neg))
