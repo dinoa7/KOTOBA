@@ -3,7 +3,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import AUDIO_DIR, BASE_DIR, DEMO, IMAGES_DIR, MOCK, SCHEDULER, SEED_SAMPLE_DECK
 from app.db import get_conn, init_db
-from app.routers import breakdown, cards, confusions, drill, example, mine, review, search
+from app.routers import analytics, breakdown, cards, confusions, drill, example, mine, review, search
 
 app = FastAPI(title="KOTOBA")
 
@@ -22,6 +22,7 @@ app.include_router(example.router)
 app.include_router(drill.router)
 app.include_router(confusions.router)
 app.include_router(mine.router)
+app.include_router(analytics.router)
 
 
 @app.get("/api/stats")

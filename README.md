@@ -52,6 +52,12 @@ grammar notes.
   first. Paired with a one-step "Back" button on the Review tab that undoes
   the last grade — restoring the prior SM-2 state on the server, not just
   the on-screen card.
+- **Stats** — study analytics from the review log, zero API calls: a
+  17-week review heatmap, a measured forgetting curve (share of reviews
+  you got right, by days since you last saw the card), a 14-day forecast
+  of cards coming due, and headline tiles for streak, overall recall and
+  mature cards. Every chart has hover readouts and a table view
+  ([app/routers/analytics.py](app/routers/analytics.py)).
 - **Chart** — a hiragana/katakana gojūon reference chart (46 basic
   characters each) with a pill slider to flip between the two scripts.
   Fully static, zero API calls.

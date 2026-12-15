@@ -25,6 +25,7 @@
     <button data-tab="drill" class="tab-btn">Drill</button>
     <button data-tab="confusions" class="tab-btn">Confusions</button>
     <button data-tab="recent" class="tab-btn">Recent</button>
+    <button data-tab="stats" class="tab-btn">Stats</button>
     <button data-tab="chart" class="tab-btn">Chart</button>
     <button data-tab="import" class="tab-btn">Import</button>
   </nav>
@@ -151,6 +152,43 @@
       <button class="kana-toggle-btn" data-kana="kata">カタカナ Katakana</button>
     </div>
     <div id="kana-chart" class="kana-grid"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="tab-stats" class="tab-panel">
+    <div id="stats-empty" class="empty-state hidden">
+      <div class="watermark">言葉</div>
+      <p>No reviews logged yet. Grade a few cards and your stats will appear here.</p>
+    </div>
+    <div id="stats-body">
+      <div id="stats-tiles" class="stat-tiles"></div>
+
+      <div class="card stats-card">
+        <div class="card-title">Reviews per day</div>
+        <div class="card-subtext">The last 17 weeks. Stronger color means more reviews that day.</div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-days"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
+          <div id="stats-heatmap" class="heatmap"></div>
+        </div>
+        <div class="heatmap-legend"><span>Less</span><i class="hm-0"></i><i class="hm-1"></i><i class="hm-2"></i><i class="hm-3"></i><i class="hm-4"></i><span>More</span></div>
+        <details class="stats-table"><summary>Show as table</summary><div id="stats-heatmap-table"></div></details>
+      </div>
+
+      <div class="card stats-card">
+        <div class="card-title">How well you remember, by gap</div>
+        <div class="card-subtext" id="stats-retention-sub"></div>
+        <div id="stats-retention" class="chart-box"></div>
+        <details class="stats-table"><summary>Show as table</summary><div id="stats-retention-table"></div></details>
+      </div>
+
+      <div class="card stats-card">
+        <div class="card-title">Coming up</div>
+        <div class="card-subtext">Cards due on each of the next 14 days. Today includes anything overdue.</div>
+        <div id="stats-forecast" class="chart-box"></div>
+        <details class="stats-table"><summary>Show as table</summary><div id="stats-forecast-table"></div></details>
+      </div>
+    </div>
+    <div id="chart-tip" class="chart-tip hidden" role="status"></div>
   </section>
 
   <!-- IMPORT -->
