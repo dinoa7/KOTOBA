@@ -981,6 +981,85 @@ document.getElementById("add-btn").addEventListener("click", async () => {
   loadDue();
 });
 
+// ---------- sentence mining ----------
+const MINE_MAX_ADD = 10;
+
+document.getElementById("mine-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (file) document.getElementById("mine-text").value = await file.text();
+});
+
+document.getElementById("mine-preview-btn").addEventListener("click", async () => {
+  const text = document.getElementById("mine-text").value;
+  const file = document.getElementById("mine-file").files[0];
+  const listEl = document.getElementById("mine-candidates");
+  const summaryEl = document.getElementById("mine-summary");
+  if (!text.trim()) return;
+  try {
+    const preview = await apiFetch(`${API}/mine/preview`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, filename: file ? file.name : "" }),
+    });
+    summaryEl.textContent =
+      `${preview.total_sentences} sentences found · ${preview.already_in_deck} already in your deck` +
+      (preview.truncated ? ` · showing the first ${preview.candidates.length}` : "");
+    listEl.innerHTML = preview.candidates.map((c) => {
+      const note = c.in_deck
+        ? "in deck"
+        : c.new_kanji.length
+          ? `new kanji: <b>${escapeHtml(c.new_kanji.join(" "))}</b>`
+          : "no new kanji";
+      return `<label class="mine-row${c.in_deck ? " in-deck" : ""}">
+        <input type="checkbox" value="${escapeAttr(c.japanese)}"${c.in_deck ? " disabled" : ""}>
+        <span class="mine-jp">${escapeHtml(c.japanese)}</span>
+        <span class="mine-note">${note}</span>
+      </label>`;
+    }).join("");
+    document.getElementById("mine-add-row").classList.toggle("hidden", preview.candidates.length === 0);
+    document.getElementById("mine-result").textContent = "";
+  } catch (err) {
+    summaryEl.textContent = `Could not read that text: ${err.message}`;
+  }
+});
+
+document.getElementById("mine-add-btn").addEventListener("click", async () => {
+  const boxes = [...document.querySelectorAll("#mine-candidates input:checked")];
+  const resultEl = document.getElementById("mine-result");
+  if (!boxes.length) return;
+  if (boxes.length > MINE_MAX_ADD) {
+    resultEl.textContent = `Pick up to ${MINE_MAX_ADD} at a time (each one is an AI call).`;
+    return;
+  }
+  const btn = document.getElementById("mine-add-btn");
+  btn.disabled = true;
+  resultEl.textContent = `Adding ${boxes.length}…`;
+  try {
+    const res = await apiFetch(`${API}/mine/add`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sentences: boxes.map((b) => b.value) }),
+    });
+    const added = new Set(res.added.map((c) => c.japanese));
+    boxes.forEach((b) => {
+      if (!added.has(b.value)) return;
+      b.checked = false;
+      b.disabled = true;
+      b.closest(".mine-row").classList.add("in-deck");
+      b.closest(".mine-row").querySelector(".mine-note").textContent = "added";
+    });
+    resultEl.textContent =
+      `Added ${res.added.length}` + (res.failed.length ? ` · ${res.failed.length} failed, try those again` : "");
+    toast(`Mined ${res.added.length} new card${res.added.length === 1 ? "" : "s"}`);
+    refreshStats();
+    loadDue();
+  } catch (err) {
+    resultEl.textContent = `Could not add: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 // ---------- stats ----------
 async function refreshStats() {
   try {

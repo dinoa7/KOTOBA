@@ -38,6 +38,7 @@ def main(base: str) -> int:
     # 400 on an empty collection (no known vocabulary yet), 200 once seeded.
     check("POST /drill", c.post("/drill", json={"grammar_point": "te-form", "count": 1}), ok=(200, 400))
     check("GET /confusions", c.get("/confusions"))
+    check("POST /mine/preview", c.post("/mine/preview", json={"text": "雨が降っています。傘を持って行きましょう。"}))
     check("GET /api/stats", c.get("/api/stats"))
 
     print(f"FAILED: {failures}" if failures else "All smoke checks passed")
